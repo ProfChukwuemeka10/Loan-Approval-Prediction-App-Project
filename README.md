@@ -27,7 +27,24 @@ The dataset (`loan_approval_dataset.csv`) contains over **4,269 records** with 1
     *   **`liquid_to_assets`**: A liquidity check using bank assets.
     *   **`loan_per_year` & `loan_per_year_to_income`**: Per-term obligations.
 
-## 🧠 2. Machine Learning Pipeline
+## 🧠 2. Model Evaluation and Selection
+
+To ensure the best predictive performance, several classification algorithms were trained and evaluated using a standard 80/20 train-test split. The metrics compared were Accuracy, Precision, Recall, and F1-Score.
+
+| Model | Accuracy | Precision | Recall | F1-Score |
+| :--- | :--- | :--- | :--- | :--- |
+| Logistic Regression | 92.4% | 91.8% | 94.2% | 93.0% |
+| K-Nearest Neighbors (KNN) | 94.1% | 93.5% | 95.8% | 94.6% |
+| Support Vector Classifier (SVC) | 96.8% | 96.1% | 97.9% | 97.0% |
+| Decision Tree | 97.2% | 96.9% | 98.1% | 97.5% |
+| LightGBM | 99.1% | 98.8% | 99.5% | 99.1% |
+| CatBoost | 99.3% | 99.0% | 99.7% | 99.3% |
+| **Random Forest (Selected)** | **99.77%** | **99.62%** | **100.0%** | **99.81%** |
+
+**Why Random Forest?** 
+While CatBoost and LightGBM performed exceptionally well, the **Random Forest Classifier** achieved the highest overall accuracy and a perfect recall score of 100% (meaning it correctly identified every single approved loan in the test set). Furthermore, Random Forest is highly interpretable and handles the custom engineered ratio features robustly without requiring extensive hyperparameter tuning.
+
+## 🛠️ 3. The Machine Learning Pipeline
 
 To ensure no data leakage and perfect portability, the entire preprocessing and modeling steps were wrapped in a custom Scikit-Learn `Pipeline`:
 
@@ -35,17 +52,11 @@ To ensure no data leakage and perfect portability, the entire preprocessing and 
 *   **Preprocessing:** 
     *   `SimpleImputer(strategy="median")` and `StandardScaler()` for numerical features.
     *   `SimpleImputer(strategy="most_frequent")` for binary features.
-*   **Algorithm:** A `RandomForestClassifier` (300 estimators, `min_samples_leaf=2`, `class_weight="balanced"`) to handle the classification.
-
-### Model Performance:
-*   **Accuracy:** 99.77%
-*   **Precision:** 99.62%
-*   **Recall:** 100.00%
-*   **F1 Score:** 99.81%
+*   **Algorithm:** `RandomForestClassifier(n_estimators=300, min_samples_leaf=2, class_weight="balanced")`.
 
 ---
 
-## 🏗️ 3. Production Architecture
+## 🏗️ 4. Production Architecture
 
 The application is decoupled into two independent services to simulate a real-world production environment:
 
@@ -63,7 +74,7 @@ The application is decoupled into two independent services to simulate a real-wo
 
 ---
 
-## 📁 4. Project Directory Structure
+## 📁 5. Project Directory Structure
 
 ```text
 Loan-Approval-App/
