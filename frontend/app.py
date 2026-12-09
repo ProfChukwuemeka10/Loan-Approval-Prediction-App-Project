@@ -8,13 +8,20 @@ st.set_page_config(
     page_icon="🏦",
     layout="wide"
 )
+API_URL = https://loan-approval-prediction-app-projec.vercel.app/
 
-# --- 2. Load API URL ---
-API_URL = None
+# Load API URL from environment variables (local) or Streamlit secrets (cloud)
+API_URL = os.getenv("API_URL")
+
 try:
-    API_URL = st.secrets["API_URL"]
+    if "API_URL" in st.secrets:
+        API_URL = st.secrets["API_URL"]
 except Exception:
-    API_URL = "http://127.0.0.1:8000" # Local fallback
+    pass
+
+if not API_URL:
+    st.error("API_URL is not configured. Please check your .env file or Streamlit secrets.")
+    st.stop()
 
 PREDICT_URL = f"{API_URL.rstrip('/')}/predict"
 
