@@ -1,0 +1,21 @@
+# Python environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.streamlit/secrets.toml
+frontend/.streamlit/secrets.toml
+
+# Backup files
+*_original_backup.py
+*_original_backup.txt
+
+# OS files
+.DS_Store
+Thumbs.db
