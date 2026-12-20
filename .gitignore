@@ -1,21 +1,41 @@
-# Python environments
-venv/
-.venv/
-env/
 
 # Python cache
 __pycache__/
 *.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+env/
 
 # Environment variables and secrets
 .env
-.streamlit/secrets.toml
-frontend/.streamlit/secrets.toml
+.env.*
+!.env.example
 
-# Backup files
-*_original_backup.py
-*_original_backup.txt
+# Jupyter temporary files
+.ipynb_checkpoints/
 
-# OS files
+# Operating system files
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# IDE settings
+.vscode/
+.idea/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
