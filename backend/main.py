@@ -278,8 +278,81 @@ def predict_loan(application: LoanApplication):
             status_code=500,
             detail=f"{type(error).__name__}: {str(error)}"
         )
+@app.get("/diagnose")
+def diagnose():
 
+    import sklearn
 
+    results = {
+        "sklearn_version": sklearn.__version__,
+        "numpy_version": np.__version__,
+        "pandas_version": pd.__version__,
+        "pipeline_steps": [
+            {"name": name, "class": type(step).__name__}
+            for name, step in model.steps
+        ],
+        "model_loaded": model is not None
+    }
+
+    if model is None:
+        return results
+
+    sample = pd.DataFrame([{
+        "no_of_dependents": 0,
+        "education": "Graduate",
+        "self_employed": "No",
+        "income_annum": 5000000,
+        "loan_amount": 15000000,
+        "loan_term": 10,
+        "cibil_score": 750,
+        "residential_assets_value": 5000000,
+        "commercial_assets_value": 2000000,
+        "luxury_assets_value": 1000000,
+        "bank_asset_value": 1000000
+    }])
+
+    results["original_input"] = sample.to_dict(orient="records")
+
+    X = sample.copy()
+    results["stages"] = {}
+
+    for name, step in model.steps[:-1]:
+
+        try:
+            X = step.transform(X)
+
+            if isinstance(X, pd.DataFrame):
+                results["stages"][name] = {
+                    "success": True,
+                    "shape": list(X.shape),
+                    "columns": X.columns.tolist(),
+                    "values": X.to_dict(orient="records"),
+                    "dtypes": X.dtypes.astype(str).to_dict()
+                }
+            else:
+                results["stages"][name] = {
+                    "success": True,
+                    "shape": list(X.shape),
+                    "values": np.asarray(X).tolist(),
+                    "dtype": str(X.dtype)
+                }
+
+        except Exception as error:
+            results["stages"][name] = {
+                "success": False,
+                "error": str(error)
+            }
+            break
+
+    try:
+        results["prediction_test"] = int(model.predict(sample)[0])
+        results["prediction_test_status"] = "success"
+
+    except Exception as error:
+        results["prediction_test_status"] = "failed"
+        results["prediction_test_error"] = str(error)
+
+    return results
 # ============================================================
 # 10. RUN APPLICATION
 # ============================================================
