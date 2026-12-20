@@ -18,7 +18,7 @@ st.set_page_config(
 # This is deliberately not displayed in the application.
 API_URL = os.getenv(
     "API_URL",
-    "http://127.0.0.1:8000"
+    "https://loan-approval-prediction-app-project.onrender.com"
 ).rstrip("/")
 
 PREDICT_URL = f"{API_URL}/predict"
